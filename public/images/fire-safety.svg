@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EDF2F7" />
+      <stop offset="100%" stop-color="#DCE4EE" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)" />
+  <rect y="330" width="800" height="120" fill="#CBD5E1" />
+  <!-- Urban skyline silhouettes -->
+  <rect x="70" y="140" width="110" height="190" rx="6" fill="#94A3B8" opacity="0.55" />
+  <rect x="200" y="100" width="140" height="230" rx="6" fill="#64748B" opacity="0.55" />
+  <rect x="370" y="160" width="120" height="170" rx="6" fill="#94A3B8" opacity="0.5" />
+  <rect x="520" y="120" width="150" height="210" rx="6" fill="#64748B" opacity="0.5" />
+  <!-- Distant controlled smoke plume -->
+  <circle cx="270" cy="95" r="28" fill="#94A3B8" opacity="0.45" />
+  <circle cx="295" cy="70" r="34" fill="#CBD5E1" opacity="0.55" />
+  <circle cx="325" cy="48" r="26" fill="#E2E8F0" opacity="0.6" />
+  <!-- Safety perimeter cones & response shield -->
+  <polygon points="180,360 194,320 208,360" fill="#E78A36" />
+  <polygon points="340,360 354,320 368,360" fill="#E78A36" />
+  <polygon points="500,360 514,320 528,360" fill="#E78A36" />
+  <rect x="610" y="275" width="90" height="55" rx="8" fill="#193B68" />
+  <rect x="625" y="290" width="35" height="20" rx="4" fill="#E0F2FE" />
+  <circle cx="632" cy="332" r="10" fill="#17212F" />
+  <circle cx="680" cy="332" r="10" fill="#17212F" />
+</svg>
