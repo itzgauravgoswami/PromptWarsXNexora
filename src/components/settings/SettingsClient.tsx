@@ -129,6 +129,20 @@ export function SettingsClient() {
             >
               {t.common.hindi}
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLanguage("gu");
+                toast.success("ભાષા ગુજરાતીમાં બદલાઈ ગઈ છે.");
+              }}
+              className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors ${
+                preferences.language === "gu"
+                  ? "border-[#193B68] bg-[#193B68] text-white"
+                  : "border-[#E7EAF0] bg-[#F7F8FA] text-[#17212F]"
+              }`}
+            >
+              {t.common.gujarati}
+            </button>
           </div>
         </section>
 

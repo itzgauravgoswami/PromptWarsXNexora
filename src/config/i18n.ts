@@ -18,6 +18,7 @@ export interface TranslationDictionary {
     language: string;
     english: string;
     hindi: string;
+    gujarati: string;
     view: string;
     save: string;
     cancel: string;
@@ -61,12 +62,28 @@ export interface TranslationDictionary {
     analyzingText: string;
     clearButton: string;
     examplesLabel: string;
+    qDeteriorating: string;
+    qWhoWithYou: string;
+    qLackedEssentials: string;
+    qTrappedOrInjured: string;
   };
   analysis: {
     situationSummary: string;
     aiClassification: string;
     identifiedRisks: string;
     actionPlan: string;
+    timeBasedPlan: string;
+    doNow: string;
+    doNot: string;
+    next10Min: string;
+    next1Hour: string;
+    tonight: string;
+    readAloud: string;
+    stopReading: string;
+    sosTitle: string;
+    copySos: string;
+    shareWhatsapp: string;
+    weatherTitle: string;
     resourceMatching: string;
     structuredReport: string;
     humanVerification: string;
@@ -129,6 +146,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       language: "Language",
       english: "English",
       hindi: "हिंदी (Hindi)",
+      gujarati: "ગુજરાતી (Gujarati)",
       view: "View",
       save: "Save",
       cancel: "Cancel",
@@ -168,24 +186,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       screenshotTab: "Screenshot",
       placeholder:
         "Describe what is happening. Include the location, people affected, visible risks, and any urgent information...",
-      locationLabel: "Location Details",
+      locationLabel: "1. Where are you? (Location Details)",
       locationPlaceholder: "e.g., Kurla West, Mumbai, Maharashtra",
       useGps: "Use Current Location",
       analyzeButton: "Analyze Situation",
       analyzingText: "Structuring crisis intelligence...",
       clearButton: "Clear",
       examplesLabel: "Sample Scenarios",
+      qDeteriorating: "2. Is the situation getting worse?",
+      qWhoWithYou: "3. Who is with you?",
+      qLackedEssentials: "4. What resources or essentials do you lack?",
+      qTrappedOrInjured: "Is anyone trapped, injured, or in immediate danger?",
     },
     analysis: {
       situationSummary: "Situation Summary",
-      aiClassification: "AI Classification",
+      aiClassification: "AI Classification & Severity",
       identifiedRisks: "Identified Risks",
-      actionPlan: "Prioritized Action Plan",
+      actionPlan: "Prioritized Action Checklist",
+      timeBasedPlan: "Time-Based Emergency Action Plan",
+      doNow: "DO NOW",
+      doNot: "DO NOT",
+      next10Min: "NEXT 10 MINUTES",
+      next1Hour: "NEXT 1 HOUR",
+      tonight: "TONIGHT",
+      readAloud: "Read Aloud",
+      stopReading: "Stop Reading",
+      sosTitle: "SOS Message & Sharing",
+      copySos: "Copy SOS",
+      shareWhatsapp: "Share via WhatsApp",
+      weatherTitle: "Local Weather Risk",
       resourceMatching: "Matching Demo Resources",
       structuredReport: "Structured Incident Report",
       humanVerification: "Human Verification & Review",
       disclaimer:
-        "AI-generated insights are preliminary. Verify critical information with authorized emergency services before taking action.",
+        "AI-generated insights are preliminary. For life-threatening emergencies in India, call 112. Verify critical information with authorized emergency services before taking action.",
       markVerified: "Mark Information Verified",
       saveReport: "Save Report",
       confidenceLabel: "Illustrative demo score",
@@ -249,6 +283,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       language: "भाषा",
       english: "English",
       hindi: "हिंदी",
+      gujarati: "ગુજરાતી",
       view: "देखें",
       save: "सहेजें",
       cancel: "रद्द करें",
@@ -288,24 +323,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       screenshotTab: "स्क्रीनशॉट",
       placeholder:
         "बताएं कि क्या हो रहा है। स्थान, प्रभावित लोग, संभावित जोखिम और आवश्यक जानकारी शामिल करें...",
-      locationLabel: "स्थान विवरण",
+      locationLabel: "1. आप कहाँ हैं? (स्थान विवरण)",
       locationPlaceholder: "उदा., कुर्ला पश्चिम, मुंबई, महाराष्ट्र",
       useGps: "वर्तमान स्थान उपयोग करें",
       analyzeButton: "स्थिति का विश्लेषण करें",
       analyzingText: "संकट जानकारी संरचित की जा रही है...",
       clearButton: "साफ़ करें",
       examplesLabel: "नमूना परिदृश्य",
+      qDeteriorating: "2. क्या स्थिति और बिगड़ रही है?",
+      qWhoWithYou: "3. आपके साथ कौन है?",
+      qLackedEssentials: "4. आपके पास किन आवश्यक संसाधनों की कमी है?",
+      qTrappedOrInjured: "क्या कोई फंसा हुआ है, घायल है, या तत्काल खतरे में है?",
     },
     analysis: {
       situationSummary: "स्थिति सारांश",
-      aiClassification: "AI वर्गीकरण",
+      aiClassification: "AI वर्गीकरण और गंभीरता",
       identifiedRisks: "पहचाने गए जोखिम",
-      actionPlan: "प्राथमिकता कार्य योजना",
+      actionPlan: "प्राथमिकता कार्य सूची",
+      timeBasedPlan: "समय-आधारित आपातकालीन कार्य योजना",
+      doNow: "अभी करें (DO NOW)",
+      doNot: "यह न करें (DO NOT)",
+      next10Min: "अगले 10 मिनट",
+      next1Hour: "अगला 1 घंटा",
+      tonight: "आज रात",
+      readAloud: "सुनें",
+      stopReading: "पढ़ना रोकें",
+      sosTitle: "SOS संदेश और साझाकरण",
+      copySos: "SOS कॉपी करें",
+      shareWhatsapp: "WhatsApp पर साझा करें",
+      weatherTitle: "स्थानीय मौसम जोखिम",
       resourceMatching: "उपयुक्त डेमो संसाधन",
       structuredReport: "संरचित घटना रिपोर्ट",
       humanVerification: "मानव सत्यापन और समीक्षा",
       disclaimer:
-        "AI-जनित जानकारी प्रारंभिक है। कार्रवाई करने से पहले अधिकृत आपातकालीन सेवाओं से महत्वपूर्ण जानकारी सत्यापित करें।",
+        "AI-जनित जानकारी प्रारंभिक है। भारत में जीवन-घातक आपात स्थिति के लिए 112 पर कॉल करें। कार्रवाई से पहले अधिकृत सेवाओं से सत्यापित करें।",
       markVerified: "जानकारी सत्यापित चिह्नित करें",
       saveReport: "रिपोर्ट सहेजें",
       confidenceLabel: "उदाहरणात्मक डेमो स्कोर",
@@ -348,6 +399,141 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       notificationsSection: "सूचना प्राथमिकताएं",
       dataSection: "डेमो डेटा प्रबंधन",
       resetDemoData: "डेमो डेटा रीसेट करें",
+    },
+  },
+  gu: {
+    nav: {
+      dashboard: "ડેશબોર્ડ",
+      report: "પરિસ્થિતિ નોંધાવો",
+      incidents: "ઘટનાઓ",
+      map: "કટોકટી નકશો",
+      resources: "સંસાધન નિર્દેશિકા",
+      reports: "રિપોર્ટ કેન્દ્ર",
+      settings: "સેટિંગ્સ",
+      landing: "મુખ્ય પૃષ્ઠ",
+      launchPlatform: "પ્લેટફોર્મ ખોલો",
+    },
+    common: {
+      demoEnvironment: "ડેમો વાતાવરણ",
+      searchPlaceholder: "ઘટનાઓ, સ્થળ અથવા ID શોધો...",
+      language: "ભાષા",
+      english: "English",
+      hindi: "हिंदी",
+      gujarati: "ગુજરાતી",
+      view: "જુઓ",
+      save: "સાચવો",
+      cancel: "રદ કરો",
+      reset: "રીસેટ કરો",
+      downloadTxt: "TXT ડાઉનલોડ",
+      downloadCsv: "CSV ડાઉનલોડ",
+      print: "રિપોર્ટ પ્રિન્ટ કરો",
+      copy: "રિપોર્ટ કૉપિ કરો",
+      verified: "ચકાસાયેલ",
+      unverified: "પ્રારંભિક",
+      tryDemoScenario: "ડેમો પરિસ્થિતિ અજમાવો",
+      all: "બધું",
+      noResults: "કોઈ મેળ ખાતો રેકોર્ડ મળ્યો નથી.",
+    },
+    dashboard: {
+      title: "કટોકટી માહિતી અવલોકન",
+      subtitle:
+        "આવતી પરિસ્થિતિઓનું નિરીક્ષણ કરો, જોખમો સમજો અને યોગ્ય પ્રતિસાદનું સંકલન કરો.",
+      welcome: "સ્વાગત છે, સંયોજક",
+      totalIncidents: "કુલ ઘટનાઓ",
+      criticalIncidents: "ગંભીર ઘટનાઓ",
+      activePlans: "સક્રિય કાર્ય યોજનાઓ",
+      availableResources: "ઉપલબ્ધ સંસાધનો",
+      trendTitle: "ઘટના વલણ અવલોકન",
+      distributionTitle: "શ્રેણી વિતરણ",
+      recentIncidents: "તાજેતરની ઘટનાઓ",
+      liveOverview: "ત્વરિત પ્રતિસાદ અવલોકન",
+      reportNew: "નવી પરિસ્થિતિ નોંધાવો",
+    },
+    report: {
+      title: "પરિસ્થિતિની જાણ કરો",
+      subtitle:
+        "શું થઈ રહ્યું છે તે જણાવો. LIFEBridge AI માહિતીને વ્યવસ્થિત કટોકટી રિપોર્ટમાં ગોઠવવામાં મદદ કરશે.",
+      textTab: "ટેક્સ્ટ",
+      imageTab: "ફોટો",
+      voiceTab: "અવાજ",
+      screenshotTab: "સ્ક્રીનશૉટ",
+      placeholder:
+        "શું થઈ રહ્યું છે તે જણાવો. સ્થળ, અસરગ્રસ્ત લોકો, જોખમો અને તાત્કાલિક જરૂરિયાતો લખો...",
+      locationLabel: "1. તમે ક્યાં છો? (સ્થળની વિગતો)",
+      locationPlaceholder: "દા.ત., અડાજણ, સુરત, ગુજરાત",
+      useGps: "વર્તમાન સ્થળ વાપરો",
+      analyzeButton: "પરિસ્થિતિનું વિશ્લેષણ કરો",
+      analyzingText: "કટોકટી માહિતી ગોઠવાઈ રહી છે...",
+      clearButton: "સાફ કરો",
+      examplesLabel: "નમૂના પરિસ્થિતિઓ",
+      qDeteriorating: "2. શું પરિસ્થિતિ વધુ બગડી રહી છે?",
+      qWhoWithYou: "3. તમારી સાથે કોણ છે?",
+      qLackedEssentials: "4. તમારી પાસે કઈ આવશ્યક વસ્તુઓની અછત છે?",
+      qTrappedOrInjured: "શું કોઈ ફસાયેલું છે, ઘાયલ છે કે તાત્કાલિક જોખમમાં છે?",
+    },
+    analysis: {
+      situationSummary: "પરિસ્થિતિ સારાંશ",
+      aiClassification: "AI વર્ગીકરણ અને ગંભીરતા",
+      identifiedRisks: "ઓળખાયેલા જોખમો",
+      actionPlan: "પ્રાથમિક કાર્ય સૂચિ",
+      timeBasedPlan: "સમય-આધારિત કટોકટી કાર્ય યોજના",
+      doNow: "હવે કરો (DO NOW)",
+      doNot: "આ ન કરો (DO NOT)",
+      next10Min: "આગામી 10 મિનિટ",
+      next1Hour: "આગામી 1 કલાક",
+      tonight: "આજે રાત્રે",
+      readAloud: "સાંભળો",
+      stopReading: "વાંચન બંધ કરો",
+      sosTitle: "SOS સંદેશ અને શેરિંગ",
+      copySos: "SOS કૉપિ કરો",
+      shareWhatsapp: "WhatsApp દ્વારા મોકલો",
+      weatherTitle: "સ્થાનિક હવામાન જોખમ",
+      resourceMatching: "સુસંગત ડેમો સંસાધનો",
+      structuredReport: "વ્યવસ્થિત ઘટના રિપોર્ટ",
+      humanVerification: "માનવ ચકાસણી અને સમીક્ષા",
+      disclaimer:
+        "AI-આધારિત માહિતી પ્રારંભિક છે. ભારતમાં જીવલેણ કટોકટી માટે 112 પર કૉલ કરો. પગલાં લેતા પહેલા અધિકૃત સેવાઓ સાથે ચકાસણી કરો.",
+      markVerified: "માહિતી ચકાસાયેલ ચિહ્નિત કરો",
+      saveReport: "રિપોર્ટ સાચવો",
+      confidenceLabel: "ઉદાહરણાત્મક ડેમો સ્કોર",
+    },
+    incidents: {
+      title: "ઘટના વ્યવસ્થાપન",
+      subtitle: "તમામ વિસ્તારોની નોંધાયેલી પરિસ્થિતિઓને ટ્રૅક અને અપડેટ કરો.",
+      statusLabel: "સ્થિતિ",
+      urgencyLabel: "તાત્કાલિકતા",
+      categoryLabel: "શ્રેણી",
+    },
+    resources: {
+      title: "સંસાધન નિર્દેશિકા",
+      subtitle:
+        "કાલ્પનિક ડેમો રાહત કેન્દ્રો, તબીબી એકમો, આશ્રયસ્થાનો અને સહાય કેન્દ્રો શોધો.",
+      fictionalNotice:
+        "સૂચિબદ્ધ તમામ સંસ્થાઓ અને ફોન નંબરો માત્ર હેકાથોન પ્રદર્શન માટે કાલ્પનિક ડેમો છે.",
+      matchScore: "સુસંગતતા સ્કોર",
+    },
+    map: {
+      title: "કટોકટી નિરીક્ષણ નકશો",
+      subtitle: "ભારતભરમાં સિમ્યુલેટેડ કટોકટી ઘટનાઓનો ઇન્ટરેક્ટિવ નકશો.",
+      simulatedNotice:
+        "નકશા પરના તમામ ચિહ્નો સિમ્યુલેટેડ ડેમો ઘટનાઓ દર્શાવે છે, વાસ્તવિક કટોકટી નહીં.",
+    },
+    reports: {
+      title: "રિપોર્ટ કેન્દ્ર",
+      subtitle:
+        "વ્યવસ્થિત પરિસ્થિતિ રિપોર્ટ્સ, વિશ્લેષણ સારાંશ અને નિકાસયોગ્ય રેકોર્ડ્સ જુઓ.",
+      totalReports: "સાચવેલા રિપોર્ટ્સ",
+    },
+    settings: {
+      title: "એપ્લિકેશન સેટિંગ્સ",
+      subtitle:
+        "ભાષા પસંદગીઓ, સુલભતા વિકલ્પો, સૂચનાઓ અને ડેમો ડેટા મેનેજ કરો.",
+      profileSection: "ડેમો પ્રોફાઇલ",
+      languageSection: "ભાષા પસંદગીઓ",
+      accessibilitySection: "સુલભતા અને ડિસ્પ્લે",
+      notificationsSection: "સૂચના પસંદગીઓ",
+      dataSection: "ડેમો ડેટા મેનેજમેન્ટ",
+      resetDemoData: "ડેમો ડેટા રીસેટ કરો",
     },
   },
 };

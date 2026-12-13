@@ -54,15 +54,34 @@ const SAMPLE_PROMPTS = [
     location: "Kankarbagh, Patna, Bihar",
   },
   {
-    label: "Road Accident",
-    text: "Two buses collided on the ring road flyover near Sarita Vihar. Traffic is blocked and three commuters need medical help.",
-    location: "Sarita Vihar, New Delhi",
+    label: "Cyclone (Gujarati)",
+    text: "સુરતમાં વાવાઝોડું અને જોરદાર પવન ફૂંકાઈ રહ્યો છે, ઘણા વૃક્ષો પડ્યા છે અને વીજળી નથી.",
+    location: "Adajan, Surat, Gujarat",
   },
   {
-    label: "Fire Alert",
-    text: "Heavy smoke and electrical fire spotted in a ground-floor storage unit near Shivajinagar market.",
-    location: "Shivajinagar, Pune, Maharashtra",
+    label: "Heatwave",
+    text: "Extreme heatwave at 45°C, elderly family member feels dizzy and we have no clean drinking water.",
+    location: "Vastrapur, Ahmedabad, Gujarat",
   },
+  {
+    label: "Earthquake",
+    text: "Strong earthquake shaking felt, cracks appeared on building walls and residents are evacuating.",
+    location: "Sarita Vihar, New Delhi",
+  },
+];
+
+const VULNERABLE_OPTIONS = [
+  "Children & Students",
+  "Elderly Residents",
+  "Injured / Medical Need",
+  "Alone",
+];
+
+const ESSENTIAL_OPTIONS = [
+  "Drinking Water",
+  "Food",
+  "Safe Shelter",
+  "Medical Aid",
 ];
 
 const SIMULATED_SCREENSHOT_TEXT =
@@ -114,6 +133,23 @@ export function ReportFormClient() {
   >(undefined);
   const [gpsStatus, setGpsStatus] = useState<string>("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  // 4 Quick Assessment Questions state
+  const [isDeteriorating, setIsDeteriorating] = useState<
+    "yes" | "no" | "unsure"
+  >("unsure");
+  const [vulnerableGroups, setVulnerableGroups] = useState<string[]>([]);
+  const [lackedEssentials, setLackedEssentials] = useState<string[]>([]);
+  const [trappedOrInjured, setTrappedOrInjured] = useState(false);
+
+  const toggleSelection = (
+    item: string,
+    setter: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    setter((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
+    );
+  };
 
   // Image / Screenshot state
   const [images, setImages] = useState<UploadedPreview[]>([]);
@@ -344,6 +380,12 @@ export function ReportFormClient() {
         coordinates,
         imageNames: images.map((i) => i.name),
         audioDurationSeconds: recordingSeconds || undefined,
+        assessment: {
+          isDeteriorating,
+          vulnerableGroups,
+          lackedEssentials,
+          trappedOrInjured,
+        },
       });
 
       addIncidentAndAnalysis(analysis, data.inputMode);
@@ -740,6 +782,99 @@ export function ReportFormClient() {
                 <span>{gpsStatus}</span>
               </p>
             )}
+          </div>
+
+          {/* Quick Assessment Questions 2, 3, 4 */}
+          <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FA] p-4 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[#17212F]">
+                  {t.report.qDeteriorating}
+                </span>
+                <div className="flex gap-2">
+                  {(["yes", "no", "unsure"] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setIsDeteriorating(opt)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                        isDeteriorating === opt
+                          ? "border-[#193B68] bg-[#193B68] text-white"
+                          : "border-[#E7EAF0] bg-white text-[#17212F]"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50/60 p-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={trappedOrInjured}
+                  onChange={(e) => setTrappedOrInjured(e.target.checked)}
+                  className="h-4 w-4 rounded border-red-300 text-[#DC4545]"
+                />
+                <span className="text-xs font-semibold text-[#B42318]">
+                  {t.report.qTrappedOrInjured}
+                </span>
+              </label>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[#17212F]">
+                  {t.report.qWhoWithYou}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {VULNERABLE_OPTIONS.map((item) => {
+                    const active = vulnerableGroups.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => toggleSelection(item, setVulnerableGroups)}
+                        aria-pressed={active}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          active
+                            ? "border-[#159B91] bg-[#159B91]/15 text-[#0E746C]"
+                            : "border-[#E7EAF0] bg-white text-[#667085]"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[#17212F]">
+                  {t.report.qLackedEssentials}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {ESSENTIAL_OPTIONS.map((item) => {
+                    const active = lackedEssentials.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => toggleSelection(item, setLackedEssentials)}
+                        aria-pressed={active}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          active
+                            ? "border-[#3678E8] bg-[#3678E8]/15 text-[#193B68]"
+                            : "border-[#E7EAF0] bg-white text-[#667085]"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Submit */}

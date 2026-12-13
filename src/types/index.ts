@@ -1,5 +1,8 @@
 export type IncidentCategory =
   | "Flood"
+  | "Heatwave"
+  | "Cyclone"
+  | "Earthquake"
   | "Road Accident"
   | "Medical Emergency"
   | "Missing Person"
@@ -18,7 +21,9 @@ export type IncidentStatus =
   | "Resolved"
   | "Archived";
 
-export type LanguageCode = "en" | "hi";
+export type LanguageCode = "en" | "hi" | "gu";
+
+export type DetectedLanguage = "English" | "Hindi" | "Gujarati" | "Mixed";
 
 export type InputMode = "text" | "image" | "voice" | "screenshot";
 
@@ -39,6 +44,13 @@ export interface GeoLocation {
   lng: number;
 }
 
+export interface DisasterAssessmentAnswers {
+  isDeteriorating?: "yes" | "no" | "unsure";
+  vulnerableGroups?: string[];
+  lackedEssentials?: string[];
+  trappedOrInjured?: boolean;
+}
+
 export interface IncidentInput {
   description: string;
   inputMode: InputMode;
@@ -47,6 +59,7 @@ export interface IncidentInput {
   imageNames?: string[];
   audioDurationSeconds?: number;
   screenshotSource?: string;
+  assessment?: DisasterAssessmentAnswers;
 }
 
 export interface IdentifiedRisk {
@@ -66,6 +79,30 @@ export interface ActionItem {
   completed: boolean;
 }
 
+export interface TimeBasedActionPlan {
+  doNow: string[];
+  doNot: string[];
+  next10Minutes: string[];
+  next1Hour: string[];
+  tonight: string[];
+}
+
+export interface SeverityExplanation {
+  score: number;
+  level: UrgencyLevel;
+  factors: string[];
+  redFlagsTriggered: string[];
+}
+
+export interface WeatherRiskInfo {
+  status: "live" | "fallback" | "unavailable";
+  temperatureC: number | null;
+  rainMm: number | null;
+  windKmh: number | null;
+  riskSummary: string;
+  fetchedAt?: string;
+}
+
 export interface Resource {
   id: string;
   name: string;
@@ -83,6 +120,7 @@ export interface Resource {
   supportedCategories: IncidentCategory[];
   image: string;
   matchScore?: number;
+  distanceKm?: number;
 }
 
 export interface IncidentAnalysis {
@@ -91,7 +129,7 @@ export interface IncidentAnalysis {
   title: string;
   summary: string;
   originalDescription: string;
-  language: "English" | "Hindi" | "Mixed";
+  language: DetectedLanguage;
   urgency: UrgencyLevel;
   confidence: number;
   location: GeoLocation;
@@ -99,6 +137,9 @@ export interface IncidentAnalysis {
   identifiedRisks: IdentifiedRisk[];
   immediateActions: string[];
   recommendedActions: ActionItem[];
+  timeBasedPlan: TimeBasedActionPlan;
+  severityExplanation: SeverityExplanation;
+  sosMessage: string;
   resources: Resource[];
   verificationNotes: string;
   isVerified: boolean;
@@ -116,7 +157,7 @@ export interface Incident {
   location: GeoLocation;
   reportedAt: string;
   inputMode: InputMode;
-  language: "English" | "Hindi" | "Mixed";
+  language: DetectedLanguage;
   affectedPeopleCount?: number;
   reviewerNotes: string;
   isVerified: boolean;

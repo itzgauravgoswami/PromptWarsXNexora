@@ -29,6 +29,9 @@ export const DEMO_SCENARIO_LOCATION = "Kurla West, Mumbai, Maharashtra";
 
 export const INCIDENT_CATEGORIES: IncidentCategory[] = [
   "Flood",
+  "Heatwave",
+  "Cyclone",
+  "Earthquake",
   "Road Accident",
   "Medical Emergency",
   "Missing Person",
@@ -156,6 +159,9 @@ export const STATUS_STYLES: Record<
 
 export const CATEGORY_IMAGES: Record<IncidentCategory, string> = {
   Flood: "/images/flood-response.jpg",
+  Heatwave: "/images/medical-response.jpg",
+  Cyclone: "/images/flood-response.jpg",
+  Earthquake: "/images/resource-center.jpg",
   "Road Accident": "/images/road-safety.jpg",
   "Medical Emergency": "/images/medical-response.jpg",
   "Missing Person": "/images/missing-person-support.jpg",

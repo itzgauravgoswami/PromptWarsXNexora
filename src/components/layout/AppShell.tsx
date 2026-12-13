@@ -253,6 +253,17 @@ export function AppShell({ children, breadcrumbs }: AppShellProps) {
               >
                 हिंदी
               </button>
+              <button
+                type="button"
+                onClick={() => setLanguage("gu")}
+                className={`rounded-lg px-2 py-1 text-xs font-semibold transition-colors ${
+                  preferences.language === "gu"
+                    ? "bg-white text-[#193B68] shadow-xs"
+                    : "text-[#667085] hover:text-[#17212F]"
+                }`}
+              >
+                ગુજરાતી
+              </button>
             </div>
 
             {/* Notifications */}

@@ -42,7 +42,7 @@ export const INITIAL_RESOURCES: Resource[] = [
     verificationLabel: "Fictional Demo Organization",
     contactPhone: "+91-000-555-0101",
     contactEmail: "flood-demo@lifebridge.example",
-    supportedCategories: ["Flood", "Public Safety"],
+    supportedCategories: ["Flood", "Cyclone", "Public Safety"],
     image: "/images/flood-response.jpg",
   },
   {
@@ -64,7 +64,14 @@ export const INITIAL_RESOURCES: Resource[] = [
     verificationLabel: "Fictional Demo Organization",
     contactPhone: "+91-000-555-0102",
     contactEmail: "medical-demo@lifebridge.example",
-    supportedCategories: ["Medical Emergency", "Road Accident", "Flood", "Fire"],
+    supportedCategories: [
+      "Medical Emergency",
+      "Heatwave",
+      "Earthquake",
+      "Road Accident",
+      "Flood",
+      "Fire",
+    ],
     image: "/images/medical-response.jpg",
   },
   {
@@ -86,7 +93,14 @@ export const INITIAL_RESOURCES: Resource[] = [
     verificationLabel: "Fictional Demo Organization",
     contactPhone: "+91-000-555-0103",
     contactEmail: "shelter-demo@lifebridge.example",
-    supportedCategories: ["Flood", "Fire", "Food Shortage", "Public Safety"],
+    supportedCategories: [
+      "Flood",
+      "Cyclone",
+      "Earthquake",
+      "Fire",
+      "Food Shortage",
+      "Public Safety",
+    ],
     image: "/images/resource-center.jpg",
   },
   {
@@ -108,7 +122,7 @@ export const INITIAL_RESOURCES: Resource[] = [
     verificationLabel: "Fictional Demo Organization",
     contactPhone: "+91-000-555-0104",
     contactEmail: "food-demo@lifebridge.example",
-    supportedCategories: ["Food Shortage", "Flood", "Public Safety"],
+    supportedCategories: ["Food Shortage", "Heatwave", "Flood", "Public Safety"],
     image: "/images/community-support.jpg",
   },
   {
@@ -723,6 +737,40 @@ export const INITIAL_ANALYSES: Record<string, IncidentAnalysis> = {
       "Disconnect ground-floor main electrical breakers if safe to do so.",
     ],
     recommendedActions: SEED_ACTION_ITEMS,
+    timeBasedPlan: {
+      doNow: [
+        "Move all students and staff to upper floors or an elevated dry zone immediately.",
+        "If anyone is in immediate danger, call India emergency number 112.",
+      ],
+      doNot: [
+        "Do NOT walk, wade, or drive through moving floodwater.",
+        "Do NOT touch submerged electrical poles, wires, or metal gates.",
+      ],
+      next10Minutes: [
+        "Confirm total headcount of children and adults and share your exact gate landmark.",
+        "Turn off ground-floor main power breakers only if dry and safe to reach.",
+      ],
+      next1Hour: [
+        "Prepare drinking water, dry bags for medicines, and keep phones on battery saver.",
+        "Coordinate shallow-water evacuation or shelter intake with authorized responders.",
+      ],
+      tonight: [
+        "Remain at an elevated shelter until municipal authorities confirm water recession.",
+        "Follow official IMD / NDMA flood advisories and avoid contaminated water.",
+      ],
+    },
+    severityExplanation: {
+      score: 92,
+      level: "Critical",
+      factors: [
+        "Floodwater rising near school perimeter",
+        "Blocked access roads restricting evacuation",
+        "Vulnerable group present: School Children",
+      ],
+      redFlagsTriggered: ["Stranded children / blocked egress"],
+    },
+    sosMessage:
+      "SOS [DEMO]: Flood emergency (Critical) at Kurla West, Mumbai, Maharashtra. Children are stuck near the school, roads are blocked and water levels are rising. Need urgent evacuation/shelter support. (Note: Please also dial 112 for real emergencies.)",
     resources: INITIAL_RESOURCES.slice(0, 3).map((r, i) => ({
       ...r,
       matchScore: 96 - i * 5,
@@ -913,11 +961,14 @@ export const TREND_DATA_90D: TrendDataPoint[] = [
 
 export const CATEGORY_COLORS: Record<string, string> = {
   Flood: "#3678E8",
-  "Road Accident": "#E78A36",
+  Heatwave: "#E78A36",
+  Cyclone: "#193B68",
+  Earthquake: "#B42318",
+  "Road Accident": "#D4A43C",
   "Medical Emergency": "#DC4545",
-  "Missing Person": "#193B68",
-  "Food Shortage": "#D4A43C",
-  Fire: "#B42318",
+  "Missing Person": "#6366F1",
+  "Food Shortage": "#249B73",
+  Fire: "#991B1B",
   "Public Safety": "#159B91",
   Unknown: "#667085",
 };

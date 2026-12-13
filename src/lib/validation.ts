@@ -26,7 +26,7 @@ export const reviewerNoteSchema = z.object({
 });
 
 export const preferencesSchema = z.object({
-  language: z.enum(["en", "hi"]),
+  language: z.enum(["en", "hi", "gu"]),
   theme: z.enum(["light", "high-contrast"]),
   reducedMotion: z.boolean(),
   notificationsEnabled: z.boolean(),

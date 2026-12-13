@@ -128,6 +128,9 @@ export function LifeBridgeProvider({
   useEffect(() => {
     if (!hydrated) return;
     saveToStorage(STORAGE_KEYS.PREFERENCES, preferences);
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = preferences.language;
+    }
   }, [hydrated, preferences]);
 
   const addIncidentAndAnalysis = useCallback(

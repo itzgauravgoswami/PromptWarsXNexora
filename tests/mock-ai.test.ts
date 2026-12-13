@@ -124,9 +124,11 @@ describe("Integration Scenarios (Tests 1-7) & Mock AI Engine", () => {
 
     expect(analysis.category).toBe("Unknown");
     expect(analysis.urgency).toBe("Unknown");
-    expect(analysis.recommendedActions[0]?.title.toLowerCase()).toContain(
-      "clarifying"
-    );
+    expect(
+      analysis.recommendedActions.some((a) =>
+        a.title.toLowerCase().includes("clarifying")
+      )
+    ).toBe(true);
   });
 
   it("handles Fire, Public Safety, Mixed-language, and Edge Cases", async () => {

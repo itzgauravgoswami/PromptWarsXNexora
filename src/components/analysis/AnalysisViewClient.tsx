@@ -9,15 +9,20 @@ import {
   ArrowLeft,
   CheckCircle2,
   ClipboardCopy,
+  CloudRain,
   Download,
   FileCheck2,
   MapPin,
+  MessageCircle,
   Phone,
   Printer,
   Save,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Users,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { toast } from "sonner";
 import { INCIDENT_STATUSES } from "@/config/constants";
@@ -27,7 +32,13 @@ import {
   formatAnalysisAsText,
 } from "@/lib/export-utils";
 import { analyzeIncident } from "@/services/mock-ai";
-import type { IncidentAnalysis, IncidentStatus } from "@/types";
+import { fetchWeatherRisk } from "@/services/weather-service";
+import type {
+  IncidentAnalysis,
+  IncidentStatus,
+  TimeBasedActionPlan,
+  WeatherRiskInfo,
+} from "@/types";
 import { AppShell } from "@/components/layout/AppShell";
 import {
   CategoryBadge,
@@ -57,9 +68,35 @@ export function AnalysisViewClient() {
   const [generatedFallback, setGeneratedFallback] =
     useState<IncidentAnalysis | null>(null);
   const [draftNotes, setDraftNotes] = useState<string | null>(null);
+  const [weather, setWeather] = useState<WeatherRiskInfo | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [simplifiedPlan, setSimplifiedPlan] =
+    useState<TimeBasedActionPlan | null>(null);
+  const [simplifyNote, setSimplifyNote] = useState<string>("");
+  const [isSimplifying, setIsSimplifying] = useState(false);
 
   const analysis = existingAnalysis ?? generatedFallback;
   const reviewerNotes = draftNotes ?? analysis?.reviewerNotes ?? "";
+  const activePlan = simplifiedPlan ?? analysis?.timeBasedPlan;
+
+  useEffect(() => {
+    if (!analysis) return;
+    let active = true;
+    fetchWeatherRisk(analysis.location.lat, analysis.location.lng).then((w) => {
+      if (active) setWeather(w);
+    });
+    return () => {
+      active = false;
+    };
+  }, [analysis]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!existingAnalysis && matchingIncident && !generatedFallback) {
@@ -162,6 +199,88 @@ export function AnalysisViewClient() {
         ? "Information marked as human-verified."
         : "Reverted to preliminary status."
     );
+  };
+
+  const handleToggleReadAloud = () => {
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window)
+    ) {
+      toast.error("Read-aloud speech synthesis is not supported in this browser.");
+      return;
+    }
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    const lines = [
+      `${analysis.title}. Urgency: ${analysis.urgency}.`,
+      ...(activePlan?.doNow ?? analysis.immediateActions),
+      ...(activePlan?.doNot ?? []),
+    ].join(" ");
+    const utterance = new SpeechSynthesisUtterance(lines);
+    utterance.lang =
+      analysis.language === "Hindi"
+        ? "hi-IN"
+        : analysis.language === "Gujarati"
+          ? "gu-IN"
+          : "en-IN";
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+    setIsSpeaking(true);
+  };
+
+  const handleSimplifyWording = async () => {
+    if (!activePlan) return;
+    setIsSimplifying(true);
+    try {
+      const res = await fetch("/api/simplify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: activePlan,
+          language:
+            analysis.language === "Hindi"
+              ? "hi"
+              : analysis.language === "Gujarati"
+                ? "gu"
+                : "en",
+        }),
+      });
+      const data = (await res.json()) as {
+        usedGemini?: boolean;
+        plan?: TimeBasedActionPlan;
+        note?: string;
+      };
+      if (data.plan) {
+        setSimplifiedPlan(data.plan);
+      }
+      setSimplifyNote(data.note ?? "");
+      toast.success(
+        data.usedGemini
+          ? "Action plan wording simplified via server Gemini guard."
+          : "Deterministic safety plan verified."
+      );
+    } catch {
+      toast.error("Simplification endpoint unavailable; safety plan preserved.");
+    } finally {
+      setIsSimplifying(false);
+    }
+  };
+
+  const handleCopySos = async () => {
+    const sos =
+      analysis.sosMessage ??
+      `SOS [DEMO]: ${analysis.category} (${analysis.urgency}) at ${analysis.location.label}.`;
+    try {
+      await navigator.clipboard.writeText(sos);
+      toast.success("SOS message copied to clipboard.");
+    } catch {
+      toast.error("Clipboard unavailable.");
+    }
   };
 
   return (
@@ -305,6 +424,26 @@ export function AnalysisViewClient() {
               </div>
             </dl>
 
+            {analysis.severityExplanation && (
+              <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FA] p-3 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-semibold text-[#17212F]">
+                  <span>Explainable Severity Score</span>
+                  <span>{analysis.severityExplanation.score} / 100</span>
+                </div>
+                <ul className="list-disc pl-4 text-[#667085] space-y-0.5">
+                  {analysis.severityExplanation.factors.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                {analysis.severityExplanation.redFlagsTriggered.length > 0 && (
+                  <p className="font-semibold text-[#B42318]">
+                    Red Flags:{" "}
+                    {analysis.severityExplanation.redFlagsTriggered.join(", ")}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div>
               <p className="text-xs font-semibold text-[#667085] mb-2 flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5" />
@@ -323,6 +462,208 @@ export function AnalysisViewClient() {
             </div>
           </section>
         </div>
+
+        {/* TIME-BASED ACTION PLAN + WEATHER & SOS */}
+        {activePlan && (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <section className="lg:col-span-8 rounded-2xl border border-[#E7EAF0] bg-white p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-heading text-lg font-bold text-[#17212F]">
+                  {t.analysis.timeBasedPlan}
+                </h2>
+                <div className="flex flex-wrap items-center gap-2 no-print">
+                  <button
+                    type="button"
+                    onClick={handleToggleReadAloud}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7EAF0] bg-[#F7F8FA] px-3 py-1.5 text-xs font-semibold text-[#17212F] hover:bg-white"
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <VolumeX className="h-3.5 w-3.5 text-[#DC4545]" />
+                        <span>{t.analysis.stopReading}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5 text-[#3678E8]" />
+                        <span>{t.analysis.readAloud}</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSimplifying}
+                    onClick={handleSimplifyWording}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#159B91]/40 bg-[#159B91]/10 px-3 py-1.5 text-xs font-semibold text-[#0E746C] hover:bg-[#159B91]/20 disabled:opacity-60"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>
+                      {isSimplifying ? "Checking..." : "Simplify Wording"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {simplifyNote && (
+                <p
+                  role="status"
+                  className="rounded-lg bg-[#F7F8FA] border border-[#E7EAF0] px-3 py-1.5 text-[11px] text-[#667085]"
+                >
+                  {simplifyNote}
+                </p>
+              )}
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-red-200 bg-red-50/50 p-4 space-y-1.5">
+                  <h3 className="font-heading text-xs font-bold uppercase tracking-wide text-[#B42318]">
+                    {t.analysis.doNow}
+                  </h3>
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#17212F]">
+                    {activePlan.doNow.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 space-y-1.5">
+                  <h3 className="font-heading text-xs font-bold uppercase tracking-wide text-[#B54708]">
+                    {t.analysis.doNot}
+                  </h3>
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#17212F]">
+                    {activePlan.doNot.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FA] p-4 space-y-1.5">
+                  <h3 className="font-heading text-xs font-bold uppercase tracking-wide text-[#193B68]">
+                    {t.analysis.next10Min}
+                  </h3>
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#17212F]">
+                    {activePlan.next10Minutes.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FA] p-4 space-y-1.5">
+                  <h3 className="font-heading text-xs font-bold uppercase tracking-wide text-[#0E746C]">
+                    {t.analysis.next1Hour}
+                  </h3>
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#17212F]">
+                    {activePlan.next1Hour.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FA] p-4 space-y-1.5">
+                <h3 className="font-heading text-xs font-bold uppercase tracking-wide text-[#17212F]">
+                  {t.analysis.tonight}
+                </h3>
+                <ul className="list-disc pl-4 space-y-1 text-xs text-[#17212F]">
+                  {activePlan.tonight.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            {/* WEATHER + SOS */}
+            <aside className="lg:col-span-4 space-y-5">
+              <div className="rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-xs space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CloudRain className="h-4 w-4 text-[#3678E8]" />
+                    <h2 className="font-heading text-sm font-bold text-[#17212F]">
+                      {t.analysis.weatherTitle}
+                    </h2>
+                  </div>
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      weather?.status === "live"
+                        ? "bg-emerald-50 text-[#177253]"
+                        : "bg-slate-100 text-[#667085]"
+                    }`}
+                  >
+                    {weather?.status === "live" ? "LIVE" : "OFFLINE FALLBACK"}
+                  </span>
+                </div>
+
+                {!weather ? (
+                  <p className="text-xs text-[#667085]">
+                    Checking local weather conditions...
+                  </p>
+                ) : (
+                  <>
+                    {weather.status === "live" && (
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div className="rounded-lg bg-[#F7F8FA] p-2">
+                          <span className="block text-[10px] text-[#667085]">
+                            Temp
+                          </span>
+                          <strong>{weather.temperatureC}°C</strong>
+                        </div>
+                        <div className="rounded-lg bg-[#F7F8FA] p-2">
+                          <span className="block text-[10px] text-[#667085]">
+                            Rain
+                          </span>
+                          <strong>{weather.rainMm} mm</strong>
+                        </div>
+                        <div className="rounded-lg bg-[#F7F8FA] p-2">
+                          <span className="block text-[10px] text-[#667085]">
+                            Wind
+                          </span>
+                          <strong>{weather.windKmh} km/h</strong>
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-xs text-[#667085]">
+                      {weather.riskSummary}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-xs space-y-3">
+                <h2 className="font-heading text-sm font-bold text-[#17212F]">
+                  {t.analysis.sosTitle}
+                </h2>
+                <p className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FA] p-3 text-xs text-[#17212F]">
+                  {analysis.sosMessage ??
+                    `SOS [DEMO]: ${analysis.category} (${analysis.urgency}) at ${analysis.location.label}.`}
+                </p>
+                <div className="flex flex-wrap gap-2 no-print">
+                  <button
+                    type="button"
+                    onClick={handleCopySos}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-xs font-semibold text-[#17212F] hover:bg-[#F7F8FA]"
+                  >
+                    <ClipboardCopy className="h-3.5 w-3.5" />
+                    <span>{t.analysis.copySos}</span>
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      analysis.sosMessage ??
+                        `SOS [DEMO]: ${analysis.category} at ${analysis.location.label}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#249B73] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1e8361]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>{t.analysis.shareWhatsapp}</span>
+                  </a>
+                </div>
+                <p className="text-[11px] text-[#667085]">
+                  Sharing an SOS message does not automatically alert emergency
+                  services. Dial 112 for urgent dispatch in India.
+                </p>
+              </div>
+            </aside>
+          </div>
+        )}
 
         {/* SECTION C — IDENTIFIED RISKS */}
         <section className="rounded-2xl border border-[#E7EAF0] bg-white p-5 sm:p-6 shadow-xs">
@@ -552,7 +893,10 @@ export function AnalysisViewClient() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#667085]">{res.location}</p>
+                <p className="text-xs text-[#667085]">
+                  {res.location}
+                  {res.distanceKm !== undefined ? ` • ~${res.distanceKm} km away` : ""}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {res.servicesOffered.slice(0, 3).map((srv) => (
                     <span
